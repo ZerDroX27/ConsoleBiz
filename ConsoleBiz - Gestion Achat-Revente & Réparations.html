@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ConsoleBiz — Gestion Achat-Revente & Réparations</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              slate: '#1E293B',
+              slateDark: '#0F172A',
+              slateLight: '#334155',
+              teal: '#0F766E',
+              tealLight: '#14B8A6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Smooth scrolling & mobile app feel */
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+  <!-- Conteneur principal mobile-first centré -->
+  <div class="max-w-lg mx-auto min-h-screen flex flex-col bg-slate-50 dark:bg-[#0F172A] shadow-2xl relative">
+
+    <!-- En-tête supérieur (Header) -->
+    <header class="sticky top-0 z-30 bg-[#1E293B] text-white px-4 py-3.5 shadow-md flex items-center justify-between border-b border-slate-700/60">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-teal-600/20 border border-teal-500/40 flex items-center justify-center text-teal-400">
+          <!-- Icone Manette SVG -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <rect x="2" y="6" width="20" height="12" rx="4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight leading-tight">ConsoleBiz</h1>
+          <p id="header-subtitle" class="text-[11px] text-slate-400 font-medium">Tableau de bord</p>
+        </div>
+      </div>
+
+      <!-- Bouton thème clair / sombre -->
+      <button id="theme-toggle" title="Changer le thème" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition active:scale-95">
+        <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Zone de contenu défilable -->
+    <main id="app-content" class="flex-1 px-4 pt-4 pb-24 overflow-y-auto space-y-5">
+      <!-- Le contenu actif est injecté dynamiquement par JS -->
+    </main>
+
+    <!-- Bouton flottant "+" (affiché sur Achat-Revente, Réparations, Dépenses) -->
+    <button id="fab-add" onclick="handleFabClick()" class="hidden fixed bottom-20 right-4 sm:right-[calc(50%-240px)] z-30 w-14 h-14 rounded-2xl bg-[#0F766E] hover:bg-teal-600 text-white shadow-lg shadow-teal-900/40 flex items-center justify-center transition transform active:scale-90">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+      </svg>
+    </button>
+
+    <!-- Barre de navigation inférieure (Bottom Tab Bar) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-30 bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-700/80 px-1 py-1.5 flex items-center justify-around shadow-lg">
+      <button data-tab="dashboard" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 px-2 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Tableau</span>
+      </button>
+      <button data-tab="pipeline" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 px-2 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Statuts</span>
+      </button>
+      <button data-tab="ar" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 px-2 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Stock</span>
+      </button>
+      <button data-tab="photos" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 px-2 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Photos</span>
+      </button>
+      <button data-tab="more" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 px-2 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Plus</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Lightbox Plein Écran pour Photos -->
+  <div id="lightbox-overlay" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4" onclick="closeLightbox()">
+    <button onclick="closeLightbox()" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+    <img id="lightbox-img" src="" alt="Photo de panne" class="max-w-full max-h-[75vh] rounded-xl object-contain shadow-2xl" onclick="event.stopPropagation()" />
+    <div id="lightbox-caption" class="mt-4 text-center text-white max-w-md" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- Modale de formulaire dynamique -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-box" class="bg-white dark:bg-[#1E293B] w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-800/80">
+        <h3 id="modal-title" class="text-base font-bold">Ajouter</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Modale de confirmation (sans alert/confirm natifs) -->
+  <div id="confirm-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#1E293B] w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-700 fade-in">
+      <h4 id="confirm-title" class="text-base font-bold mb-2">Confirmer l'action</h4>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 mb-5"></p>
+      <div class="flex gap-2.5 justify-end">
+        <button onclick="closeConfirm()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 hover:opacity-90 transition">Annuler</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-semibold shadow-lg fade-in"></div>
+
+  <!-- Input file caché pour import JSON -->
+  <input id="import-json-input" type="file" accept="application/json" class="hidden" onchange="handleImportJSON(event)" />
+
+  <script>
+    // =========================================================================
+    // CONSTANTES & LISTES (identiques au tableur d'origine)
+    // =========================================================================
+    const STORAGE_KEY = 'consolebiz_data_v1';
+
+    const LISTS = {
+      plateformes: [
+        'Xbox One Fat', 'Xbox One S / X', 'Xbox Series S / X', 'Xbox 360', 'Xbox Classic',
+        'PS5', 'PS4 Fat / Slim / Pro', 'PS3', 'PS2', 'PS1', 'PSP', 'PS Vita',
+        'Nintendo Switch', 'Wii / Wii U', 'GameCube', 'Nintendo 64', 'SNES', 'NES',
+        'Nintendo DS / DSi', 'Nintendo 3DS / 2DS', 'Game Boy / GBA',
+        'PC Portable', 'PC Fixe', 'Autre'
+      ],
+      typesAR: ['Console', 'Manette', 'Lot', 'Accessoire / Câble', 'Jeu', 'Pièce détachée'],
+      statutsAR: [
+        'À tester', 'En réparation', 'En attente pièce', 'Prêt à vendre',
+        'En vente', 'Vendu', 'Banque de pièces', 'HS / Perte'
+      ],
+      sources: [
+        'Vinted', 'Leboncoin', 'Facebook Marketplace', 'Cash Express', 'Easy Cash',
+        'Emmaüs', "Ressourcerie L'Abri", 'Pikaplay', 'Brocante / Particulier', 'Autre'
+      ],
+      categoriesClients: ['Console', 'Manette', 'PC Portable', 'PC Fixe', 'Autre'],
+      statutsReparation: [
+        'Devis envoyé', 'En cours', 'En attente pièce', 'Prêt / Terminé', 'Livré & Payé', 'Annulé'
+      ],
+      paiements: ['Espèces', 'Virement', 'PayPal', 'Wero / Paylib', 'Autre'],
+      categoriesDepenses: ['Outillage', 'Pièces détachées', 'Consommables', 'Câbles / Alim', 'Déplacement', 'Autre'],
+      tarifs: [
+        { prestation: 'Nettoyage + Pâte thermique (PS4 / Xbox / PC)', prix: 35.00, remarque: 'Hors pièces' },
+        { prestation: 'Remplacement Disque Dur / SSD + OS (Console/PC)', prix: 30.00, remarque: 'Hors prix HDD/SSD' },
+        { prestation: 'Remplacement stick Joy-Con (unité)', prix: 15.00, remarque: 'Sans soudure' },
+        { prestation: 'Nettoyage / membranes manette (PS4/Xbox)', prix: 15.00, remarque: 'Hors pièces' },
+        { prestation: 'Remplacement batterie manette PS4', prix: 10.00, remarque: 'Hors batterie' },
+        { prestation: 'Réparation lecteur / lentille (Wii / NES / 360)', prix: 25.00, remarque: 'Mécanique / nettoyage' },
+        { prestation: 'Diagnostic complet PC / Console', prix: 15.00, remarque: 'Déduit si réparation' },
+        { prestation: 'Réinstallation Windows / pilotes (PC)', prix: 30.00, remarque: 'Avec sauvegardes : +15 €' }
+      ]
+    };
+
+    // Données initiales exactes issues du tableur
+    const DEFAULT_DATA = {
+      arItems: [
+        { id: 'AR-02', dateAchat: '2026-12-23', plateforme: 'Xbox 360', type: 'Console', modele: 'Xbox 360 Slim noire + Alim + MW3', panne: 'Vendue sans HDD / Erreur 0101', source: 'Cash Express', prixAchat: 15.00, fraisPort: 0, coutPieces: 0, statut: 'Banque de pièces', dateVente: '', prixVente: 0, fraisVente: 0, notes: 'Issu du lot 55€ (réparti)' },
+        { id: 'AR-03', dateAchat: '2026-12-23', plateforme: 'Xbox One S / X', type: 'Manette', modele: 'Manette Blanche', panne: 'Stick drift x2 + LB HS', source: 'Cash Express', prixAchat: 5.00, fraisPort: 0, coutPieces: 0, statut: 'En attente pièce', dateVente: '', prixVente: 0, fraisVente: 0, notes: 'Issu du lot 55€ (réparti)' },
+        { id: 'AR-04', dateAchat: '2026-12-23', plateforme: 'Xbox One S / X', type: 'Manette', modele: 'Manette noire', panne: 'Stick drift x2 + LB HS', source: 'Cash Express', prixAchat: 5.00, fraisPort: 0, coutPieces: 0, statut: 'En attente pièce', dateVente: '', prixVente: 0, fraisVente: 0, notes: 'Issu du lot 55€ (réparti)' },
+        { id: 'AR-05', dateAchat: '2026-12-23', plateforme: 'Wii / Wii U', type: 'Manette', modele: 'Manette blanche', panne: '', source: 'Cash Express', prixAchat: 0.00, fraisPort: 0, coutPieces: 0, statut: 'À tester', dateVente: '', prixVente: 0, fraisVente: 0, notes: 'Issu du lot 55€ (réparti)' },
+        { id: 'AR-06', dateAchat: '2026-12-23', plateforme: 'Nintendo Switch', type: 'Manette', modele: 'Manette Rose', panne: '', source: 'Cash Express', prixAchat: 5.00, fraisPort: 0, coutPieces: 0, statut: 'À tester', dateVente: '', prixVente: 0, fraisVente: 0, notes: 'Issu du lot 55€ (réparti)' },
+        { id: 'AR-07', dateAchat: '2026-12-23', plateforme: 'Nintendo Switch', type: 'Manette', modele: 'Manette Rose', panne: 'HS (Coque ouverte)', source: 'Cash Express', prixAchat: 0.00, fraisPort: 0, coutPieces: 0, statut: 'Banque de pièces', dateVente: '', prixVente: 0, fraisVente: 0, notes: 'Issu du lot 55€ (réparti)' },
+        { id: 'AR-08', dateAchat: '2026-12-23', plateforme: 'Nintendo Switch', type: 'Manette', modele: 'Manette violette', panne: '', source: 'Cash Express', prixAchat: 5.00, fraisPort: 0, coutPieces: 0, statut: 'À tester', dateVente: '', prixVente: 0, fraisVente: 0, notes: 'Issu du lot 55€ (réparti)' }
+      ],
+      repairs: [],
+      expenses: [
+        { id: 'DEP-01', date: '2026-12-24', categorie: 'Outillage', description: 'Coffret tournevis Parkside 66 pièces', fournisseur: 'Vinted', quantite: 1, prixUnitaire: 9.10, notes: 'Tournevis de précision' },
+        { id: 'DEP-02', date: '2026-12-21', categorie: 'Outillage', description: 'Alcool isopropylique', fournisseur: 'Brico cash', quantite: 1, prixUnitaire: 9.10, notes: '' }
+      ],
+      photos: [],
+      parts: [
+        { id: 'PC-01', nom: 'Joystick ALPS Xbox Series / One', stock: 0, seuil: 2, prixUnitaire: 1.50, fournisseur: 'AliExpress' },
+        { id: 'PC-02', nom: 'Joystick Joy-Con Switch (G/D)', stock: 0, seuil: 2, prixUnitaire: 2.00, fournisseur: 'AliExpress' },
+        { id: 'PC-03', nom: 'Switch bouton LB / RB Xbox', stock: 0, seuil: 2, prixUnitaire: 0.80, fournisseur: 'AliExpress' },
+        { id: 'PC-04', nom: 'Pâte thermique (seringue)', stock: 1, seuil: 1, prixUnitaire: 5.00, fournisseur: 'Amazon' }
+      ]
+    };
+
+    // État global
+    let state = {
+      activeTab: 'dashboard',
+      moreSubTab: 'repairs',
+      arFilterStatus: 'Tous',
+      arSearch: '',
+      pipelineFilter: 'Tous',
+      pipelineSearch: '',
+      photoFilterItem: 'Tous',
+      data: loadData()
+    };
+
+    // =========================================================================
+    // UTILITAIRES (Persistance, formatage, badges)
+    // =========================================================================
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed.photos)) parsed.photos = [];
+          if (!Array.isArray(parsed.parts)) parsed.parts = JSON.parse(JSON.stringify(DEFAULT_DATA.parts));
+          return parsed;
+        }
+      } catch (e) {
+        console.error('Erreur chargement localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) {
+        showToast('Mémoire pleine : supprime quelques photos');
+        console.error('Erreur sauvegarde localStorage:', e);
+      }
+    }
+
+    function fmtEur(val) {
+      const n = Number(val) || 0;
+      return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function getStatusBadgeClass(status) {
+      const map = {
+        'À tester': 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
+        'En réparation': 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30',
+        'En attente pièce': 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30',
+        'Prêt à vendre': 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+        'En vente': 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/30',
+        'Vendu': 'bg-teal-500/15 text-teal-600 dark:text-teal-300 border-teal-500/30',
+        'Banque de pièces': 'bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30',
+        'HS / Perte': 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
+        'Devis envoyé': 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
+        'En cours': 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30',
+        'Prêt / Terminé': 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+        'Livré & Payé': 'bg-teal-500/15 text-teal-600 dark:text-teal-300 border-teal-500/30',
+        'Annulé': 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
+      };
+      return map[status] || 'bg-slate-500/15 text-slate-400 border-slate-500/30';
+    }
+
+    function nextId(prefix, items) {
+      let max = 0;
+      items.forEach(item => {
+        const match = String(item.id || '').match(/(\d+)$/);
+        if (match) max = Math.max(max, parseInt(match[1], 10));
+      });
+      return `${prefix}-${String(max + 1).padStart(2, '0')}`;
+    }
+
+    // Calculs financiers globaux
+    function computeMetrics() {
+      let arCost = 0, arSales = 0, arProfit = 0;
+      const statusCounts = {};
+      LISTS.statutsAR.forEach(s => statusCounts[s] = 0);
+
+      state.data.arItems.forEach(item => {
+        const cost = (Number(item.prixAchat) || 0) + (Number(item.fraisPort) || 0) + (Number(item.coutPieces) || 0);
+        const sale = Number(item.prixVente) || 0;
+        const fees = Number(item.fraisVente) || 0;
+        arCost += cost;
+        arSales += sale;
+        if (sale > 0) arProfit += (sale - fees - cost);
+        if (statusCounts[item.statut] !== undefined) statusCounts[item.statut]++;
+      });
+
+      let repParts = 0, repMO = 0, repTotal = 0;
+      state.data.repairs.forEach(r => {
+        const p = Number(r.coutPieces) || 0;
+        const mo = Number(r.mainOeuvre) || 0;
+        repParts += p;
+        repMO += mo;
+        repTotal += (p + mo);
+      });
+
+      let expTotal = 0;
+      state.data.expenses.forEach(e => {
+        expTotal += (Number(e.quantite) || 0) * (Number(e.prixUnitaire) || 0);
+      });
+
+      const benefNetARMO = arProfit + repMO;
+      const soldeGlobal = arSales + repTotal - arCost - repParts - expTotal;
+
+      return { arCost, arSales, arProfit, repParts, repMO, repTotal, expTotal, benefNetARMO, soldeGlobal, statusCounts };
+    }
+
+    // Classes CSS réutilisables pour les formulaires
+    const labelCls = 'block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1';
+    const inputCls = 'w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500';
+
+    function optionsHtml(arr, selected) {
+      return (arr || []).map(v => `<option value="${esc(v)}" ${v === selected ? 'selected' : ''}>${esc(v)}</option>`).join('');
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    let _confirmCb = null;
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      _confirmCb = onOk;
+      document.getElementById('confirm-overlay').classList.remove('hidden');
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        const cb = _confirmCb;
+        closeConfirm();
+        if (cb) cb();
+      };
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirm-overlay').classList.add('hidden');
+      _confirmCb = null;
+    }
+
+    function getAllItemOptions(selectedId = '') {
+      const items = [
+        ...state.data.arItems.map(i => ({ id: i.id, label: `${i.id} — ${i.plateforme} ${i.modele || i.type}` })),
+        ...state.data.repairs.map(r => ({ id: r.id, label: `${r.id} — ${r.client} (${r.modele})` }))
+      ];
+      return items.map(i => `<option value="${esc(i.id)}" ${i.id === selectedId ? 'selected' : ''}>${esc(i.label)}</option>`).join('');
+    }
+
+    function quickChangeStatus(kind, id, newStatus) {
+      if (kind === 'AR') {
+        const item = state.data.arItems.find(x => x.id === id);
+        if (item) {
+          item.statut = newStatus;
+          if (newStatus === 'Vendu' && !item.dateVente) {
+            item.dateVente = new Date().toISOString().slice(0, 10);
+          }
+        }
+      } else {
+        const rep = state.data.repairs.find(x => x.id === id);
+        if (rep) rep.statut = newStatus;
+      }
+      saveData();
+      render();
+      showToast(`Statut mis à jour : ${newStatus}`);
+    }
+
+    // 2. STOCK ACHAT-REVENTE
+    function renderAR() {
+      const q = state.arSearch.toLowerCase();
+      const filtered = state.data.arItems.filter(i => {
+        const matchStat = state.arFilterStatus === 'Tous' || i.statut === state.arFilterStatus;
+        const matchQ = !q || [i.id, i.plateforme, i.modele, i.panne, i.source].some(v => String(v || '').toLowerCase().includes(q));
+        return matchStat && matchQ;
+      });
+      const filters = ['Tous', ...LISTS.statutsAR];
+
+      return `
+        <div class="space-y-3.5 fade-in">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" placeholder="Rechercher dans le stock..." value="${esc(state.arSearch)}"
+              oninput="state.arSearch = this.value; render();"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${filters.map(f => `
+              <button onclick="state.arFilterStatus = '${esc(f)}'; render();"
+                class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+                  state.arFilterStatus === f
+                    ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                    : 'bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                }">${esc(f)}</button>
+            `).join('')}
+          </div>
+          ${filtered.length === 0 ? `
+            <div class="text-center py-10 bg-white dark:bg-[#1E293B] rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+              <p class="text-sm text-slate-500">Aucun article trouvé.</p>
+            </div>
+          ` : filtered.map(i => {
+            const cost = (Number(i.prixAchat)||0) + (Number(i.fraisPort)||0) + (Number(i.coutPieces)||0);
+            const sale = Number(i.prixVente)||0;
+            const profit = sale > 0 ? sale - (Number(i.fraisVente)||0) - cost : null;
+            return `
+              <div onclick="openARModal('${esc(i.id)}')" class="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-700/80 p-3.5 shadow-sm hover:border-teal-500/50 cursor-pointer transition">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800">${esc(i.id)}</span>
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeClass(i.statut)}">${esc(i.statut)}</span>
+                    </div>
+                    <h4 class="text-sm font-bold truncate">${esc(i.plateforme)} — ${esc(i.modele || i.type)}</h4>
+                    ${i.panne ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">⚠️ ${esc(i.panne)}</p>` : ''}
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Coût ${fmtEur(cost)}</p>
+                    ${profit !== null
+                      ? `<p class="text-xs font-extrabold ${profit >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${profit >= 0 ? '+' : ''}${fmtEur(profit)}</p>`
+                      : `<p class="text-[11px] text-slate-400">${esc(i.source)}</p>`}
+                  </div>
+                </div>
+                <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+                  <button type="button" onclick="event.stopPropagation(); copyListing('${esc(i.id)}')" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold hover:bg-indigo-500/25 transition">📋 Copier l'annonce</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderExpenses() {
+      const list = state.data.expenses || [];
+      const total = list.reduce((s, e) => s + (Number(e.quantite)||0) * (Number(e.prixUnitaire)||0), 0);
+      return `
+        <div class="space-y-3 fade-in">
+          <div class="bg-[#1E293B] text-white rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-slate-400 font-semibold uppercase">Total dépenses</p>
+              <p class="text-lg font-extrabold text-amber-400">${fmtEur(total)}</p>
+            </div>
+            <button onclick="openExpenseModal()" class="px-3 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-bold">+ Dépense</button>
+          </div>
+          ${list.length === 0 ? `
+            <div class="text-center py-10 bg-white dark:bg-[#1E293B] rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+              <p class="text-sm text-slate-500">Aucune dépense.</p>
+            </div>
+          ` : list.map(e => `
+            <div onclick="openExpenseModal('${esc(e.id)}')" class="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-700/80 p-3.5 shadow-sm flex items-center justify-between gap-2 cursor-pointer">
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold text-slate-400">${esc(e.date)} • ${esc(e.categorie)} • ${esc(e.fournisseur)}</p>
+                <h4 class="text-sm font-bold truncate">${esc(e.description)}</h4>
+              </div>
+              <p class="text-sm font-extrabold text-amber-500 shrink-0">${fmtEur((Number(e.quantite)||0) * (Number(e.prixUnitaire)||0))}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderRates() {
+      return `
+        <div class="space-y-4 fade-in">
+          <div class="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-700/80 p-4 space-y-2.5">
+            <h3 class="text-sm font-bold">Grille indicative (Main d'œuvre)</h3>
+            ${LISTS.tarifs.map(t => `
+              <div class="flex items-start justify-between gap-2 py-2 border-b last:border-b-0 border-slate-100 dark:border-slate-800 text-xs">
+                <div>
+                  <p class="font-semibold">${esc(t.prestation)}</p>
+                  <p class="text-[11px] text-slate-400">${esc(t.remarque)}</p>
+                </div>
+                <span class="font-extrabold text-teal-600 dark:text-teal-400 shrink-0">${fmtEur(t.prix)}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-700/80 p-4 space-y-2.5">
+            <h3 class="text-sm font-bold">Sauvegarde & Export</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="exportCSV()" class="py-2.5 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 text-xs font-bold">Export CSV</button>
+              <button onclick="exportJSON()" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Export JSON</button>
+              <button onclick="document.getElementById('import-json-input').click()" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Import JSON</button>
+              <button onclick="confirmResetData()" class="py-2.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Réinitialiser</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // NAVIGATION & THÈME
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const titles = {
+        dashboard: 'Tableau de bord',
+        pipeline: 'Suivi / Statuts (Pipeline)',
+        ar: 'Achat-Revente (Stock)',
+        photos: 'Photos des pannes',
+        more: 'Clients, Dépenses & Tarifs'
+      };
+      document.getElementById('header-subtitle').textContent = titles[tab] || 'ConsoleBiz';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = `nav-btn flex flex-col items-center gap-0.5 py-1.5 px-2 rounded-xl transition ${
+          isActive
+            ? 'text-teal-600 dark:text-teal-400 bg-teal-500/10'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+        }`;
+      });
+
+      const fab = document.getElementById('fab-add');
+      const showFab = ['ar', 'photos'].includes(tab) || (tab === 'more' && ['repairs', 'expenses'].includes(state.moreSubTab));
+      if (showFab) fab.classList.remove('hidden');
+      else fab.classList.add('hidden');
+
+      render();
+    }
+
+    function switchMoreSubTab(sub) {
+      state.moreSubTab = sub;
+      const fab = document.getElementById('fab-add');
+      if (['repairs', 'expenses'].includes(sub)) fab.classList.remove('hidden');
+      else fab.classList.add('hidden');
+      render();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('consolebiz_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    function handleFabClick() {
+      if (state.activeTab === 'ar') openARModal();
+      else if (state.activeTab === 'photos') openPhotoModal();
+      else if (state.activeTab === 'more' && state.moreSubTab === 'repairs') openRepairModal();
+      else if (state.activeTab === 'more' && state.moreSubTab === 'expenses') openExpenseModal();
+    }
+
+    // =========================================================================
+    // RENDU DES VUES
+    // =========================================================================
+    function render() {
+      const container = document.getElementById('app-content');
+      if (state.activeTab === 'dashboard') container.innerHTML = renderDashboard();
+      else if (state.activeTab === 'pipeline') container.innerHTML = renderPipeline();
+      else if (state.activeTab === 'ar') container.innerHTML = renderAR();
+      else if (state.activeTab === 'photos') container.innerHTML = renderPhotos();
+      else if (state.activeTab === 'more') container.innerHTML = renderMore();
+    }
+
+    // 1.5 SUIVI / STATUTS (PIPELINE)
+    function renderPipeline() {
+      // Unifie les articles Achat-Revente et Réparations Clients
+      const allEntries = [
+        ...state.data.arItems.map(i => ({
+          kind: 'AR',
+          id: i.id,
+          titre: `${i.plateforme} — ${i.modele || i.type}`,
+          panne: i.panne || '',
+          statut: i.statut,
+          meta: `${i.source} • ${fmtEur((Number(i.prixAchat)||0) + (Number(i.fraisPort)||0) + (Number(i.coutPieces)||0))}`
+        })),
+        ...state.data.repairs.map(r => ({
+          kind: 'RC',
+          id: r.id,
+          titre: `${r.client} — ${r.modele}`,
+          panne: r.panne || '',
+          statut: r.statut,
+          meta: `Client • ${fmtEur((Number(r.coutPieces)||0) + (Number(r.mainOeuvre)||0))}`
+        }))
+      ];
+
+      const counts = { 'Tous': allEntries.length };
+      LISTS.statutsAR.forEach(s => counts[s] = 0);
+      allEntries.forEach(e => {
+        if (counts[e.statut] === undefined) counts[e.statut] = 0;
+        counts[e.statut]++;
+      });
+
+      const filters = ['Tous', ...LISTS.statutsAR];
+      const q = state.pipelineSearch.toLowerCase();
+      const filtered = allEntries.filter(e => {
+        const matchStat = state.pipelineFilter === 'Tous' || e.statut === state.pipelineFilter;
+        const matchQ = !q || [e.id, e.titre, e.panne, e.statut, e.meta].some(v => String(v || '').toLowerCase().includes(q));
+        return matchStat && matchQ;
+      });
+
+      return `
+        <div class="space-y-3.5 fade-in">
+          <!-- Recherche rapide -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" placeholder="Rechercher par ID, modèle, plateforme, panne..." value="${esc(state.pipelineSearch)}"
+              oninput="state.pipelineSearch = this.value; render();"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          <!-- Pastilles de statut avec compteurs temps réel -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${filters.map(f => `
+              <button onclick="state.pipelineFilter = '${esc(f)}'; render();"
+                class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+                  state.pipelineFilter === f
+                    ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                    : 'bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                }">
+                <span>${esc(f)}</span>
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] ${state.pipelineFilter === f ? 'bg-white/25' : 'bg-slate-200 dark:bg-slate-700'}">${counts[f] || 0}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Liste unifiée avec changement de statut rapide -->
+          ${filtered.length === 0 ? `
+            <div class="text-center py-12 bg-white dark:bg-[#1E293B] rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+              <p class="text-sm text-slate-500 dark:text-slate-400">Aucun produit pour ce statut.</p>
+            </div>
+          ` : filtered.map(e => {
+            const photoCount = (state.data.photos || []).filter(p => p.itemId === e.id).length;
+            const statusOpts = e.kind === 'AR' ? LISTS.statutsAR : LISTS.statutsReparation;
+            return `
+              <div class="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-700/80 p-3.5 shadow-sm space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 cursor-pointer" onclick="${e.kind === 'AR' ? `openARModal('${esc(e.id)}')` : `openRepairModal('${esc(e.id)}')`}">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${e.kind === 'AR' ? 'bg-slate-200 dark:bg-slate-800' : 'bg-teal-500/20 text-teal-600 dark:text-teal-300'}">${esc(e.id)}</span>
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeClass(e.statut)}">${esc(e.statut)}</span>
+                      ${photoCount > 0 ? `<span class="text-[10px] font-semibold text-teal-500">📷 ${photoCount}</span>` : ''}
+                    </div>
+                    <h4 class="text-sm font-bold leading-snug truncate">${esc(e.titre)}</h4>
+                    ${e.panne ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">⚠️ ${esc(e.panne)}</p>` : ''}
+                    <p class="text-[11px] text-slate-400 mt-1">${esc(e.meta)}</p>
+                  </div>
+                </div>
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                  <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 shrink-0">Changer statut :</span>
+                  <select onchange="quickChangeStatus('${e.kind}', '${esc(e.id)}', this.value)"
+                    class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    ${statusOpts.map(s => `<option value="${esc(s)}" ${s === e.statut ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                  </select>
+                  <button onclick="openPhotoModal('${esc(e.id)}')" title="Ajouter une photo" class="p-1.5 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 hover:bg-teal-500/25 transition shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // 3. GALERIE PHOTOS DES PANNES
+    function renderPhotos() {
+      const photos = state.data.photos || [];
+      const itemIds = ['Tous', ...new Set(photos.map(p => p.itemId).filter(Boolean))];
+      const filtered = state.photoFilterItem === 'Tous'
+        ? photos
+        : photos.filter(p => p.itemId === state.photoFilterItem);
+
+      return `
+        <div class="space-y-3.5 fade-in">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">Photos des pannes (${photos.length})</h3>
+              <p class="text-[11px] text-slate-400">Compression auto JPEG pour économiser la mémoire</p>
+            </div>
+            <button onclick="openPhotoModal()" class="px-3 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-xs font-bold shrink-0">+ Photo</button>
+          </div>
+
+          ${itemIds.length > 1 ? `
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${itemIds.map(id => `
+                <button onclick="state.photoFilterItem = '${esc(id)}'; render();"
+                  class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+                    state.photoFilterItem === id
+                      ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                      : 'bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                  }">${esc(id)}</button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${filtered.length === 0 ? `
+            <div class="text-center py-12 bg-white dark:bg-[#1E293B] rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+              <p class="text-sm text-slate-500 dark:text-slate-400">Aucune photo enregistrée.</p>
+              <button onclick="openPhotoModal()" class="mt-3 px-4 py-2 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 text-xs font-bold">Ajouter la première photo</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-2 gap-3">
+              ${filtered.map(p => `
+                <div class="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-700/80 overflow-hidden shadow-sm">
+                  <img src="${p.dataUrl}" onclick="openLightbox('${esc(p.id)}')" alt="${esc(p.caption)}" class="w-full h-32 object-cover cursor-pointer" />
+                  <div class="p-2.5 space-y-1">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-600 dark:text-teal-400">${esc(p.itemId || 'Général')}</span>
+                      <button onclick="deletePhoto('${esc(p.id)}')" class="text-[10px] font-bold text-rose-500 hover:underline">Suppr.</button>
+                    </div>
+                    <p class="text-[11px] font-medium truncate">${esc(p.caption || 'Sans légende')}</p>
+                    <p class="text-[10px] text-slate-400">${esc(p.date)}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openPhotoModal(defaultItemId = '') {
+      openModal('Ajouter une photo de panne', `
+        <form onsubmit="savePhoto(event)" class="space-y-3">
+          <div>
+            <label class="${labelCls}">Produit / Dossier lié</label>
+            <select id="ph-itemId" class="${inputCls}">
+              <option value="Général">— Général / Sans lien —</option>
+              ${getAllItemOptions(defaultItemId)}
+            </select>
+          </div>
+          <div>
+            <label class="${labelCls}">Photo (caméra ou galerie)</label>
+            <input id="ph-file" type="file" accept="image/*" capture="environment" required class="${inputCls}" />
+          </div>
+          <div>
+            <label class="${labelCls}">Légende / Détail de la panne</label>
+            <input id="ph-caption" class="${inputCls}" placeholder="Ex: Piste arrachée bouton LB" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold transition">Compresser & Enregistrer</button>
+        </form>
+      `);
+    }
+
+    function savePhoto(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('ph-file');
+      const file = fileInput.files[0];
+      if (!file) return;
+      const itemId = document.getElementById('ph-itemId').value;
+      const caption = document.getElementById('ph-caption').value.trim();
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 800;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+          if (!Array.isArray(state.data.photos)) state.data.photos = [];
+          state.data.photos.unshift({
+            id: nextId('PH', state.data.photos),
+            itemId, caption,
+            date: new Date().toISOString().slice(0, 10),
+            dataUrl
+          });
+          saveData();
+          closeModal();
+          render();
+          showToast('Photo ajoutée');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function deletePhoto(id) {
+      openConfirm('Supprimer cette photo ?', 'Elle sera retirée définitivement.', () => {
+        state.data.photos = (state.data.photos || []).filter(x => x.id !== id);
+        saveData();
+        render();
+        showToast('Photo supprimée');
+      });
+    }
+
+    // 4. RÉPARATIONS CLIENTS
+    function renderRepairs() {
+      const list = state.data.repairs || [];
+      return `
+        <div class="space-y-3 fade-in">
+          <div class="bg-[#1E293B] text-white rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-slate-400 font-semibold uppercase">Dossiers Clients</p>
+              <p class="text-sm font-bold mt-0.5">${list.length} réparation(s)</p>
+            </div>
+            <button onclick="openRepairModal()" class="px-3 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-bold">+ Dossier</button>
+          </div>
+          ${list.length === 0 ? `
+            <div class="text-center py-10 bg-white dark:bg-[#1E293B] rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+              <p class="text-sm text-slate-500">Aucun dossier client pour le moment.</p>
+            </div>
+          ` : list.map(r => {
+            const total = (Number(r.coutPieces)||0) + (Number(r.mainOeuvre)||0);
+            return `
+              <div onclick="openRepairModal('${esc(r.id)}')" class="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-700/80 p-3.5 shadow-sm cursor-pointer hover:border-teal-500/50 transition">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-600 dark:text-teal-300">${esc(r.id)}</span>
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeClass(r.statut)}">${esc(r.statut)}</span>
+                    </div>
+                    <h4 class="text-sm font-bold truncate">${esc(r.client)} — ${esc(r.modele)}</h4>
+                    ${r.panne ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">⚠️ ${esc(r.panne)}</p>` : ''}
+                  </div>
+                  <p class="text-sm font-extrabold text-teal-600 dark:text-teal-400 shrink-0">${fmtEur(total)}</p>
+                </div>
+                <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+                  <button type="button" onclick="event.stopPropagation(); copyClientMessage('${esc(r.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[11px] font-bold hover:bg-blue-500/25 transition">💬 SMS</button>
+                  <button type="button" onclick="event.stopPropagation(); printRepairReceipt('${esc(r.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-[11px] font-bold hover:opacity-90 transition">🖨️ Reçu</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // 1. TABLEAU DE BORD
+    function renderDashboard() {
+      const m = computeMetrics();
+      const totalItems = state.data.arItems.length;
+      const totalInvested = m.arCost + m.expTotal;
+      const totalRevenue = m.arSales + m.repTotal;
+      const recoveryPct = totalInvested > 0 ? Math.min(100, Math.round((totalRevenue / totalInvested) * 100)) : 0;
+
+      return `
+        <div class="space-y-4 fade-in">
+          <!-- Carte Hero Solde Global -->
+          <div class="bg-gradient-to-br from-[#1E293B] via-slate-800 to-[#0F766E]/90 text-white rounded-3xl p-5 border border-slate-700/60 shadow-lg relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 bg-teal-400/15 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="relative z-10">
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-teal-200/90">Solde global net</p>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-teal-100">${totalItems} articles</span>
+              </div>
+              <p class="text-3xl font-extrabold mt-1 tracking-tight ${m.soldeGlobal >= 0 ? 'text-teal-300' : 'text-rose-300'}">${fmtEur(m.soldeGlobal)}</p>
+              
+              <!-- Barre de rentabilité (Amortissement) -->
+              <div class="mt-4 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-slate-300 font-medium">Amortissement (${fmtEur(totalRevenue)} / ${fmtEur(totalInvested)})</span>
+                  <span class="font-bold text-teal-300">${recoveryPct}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-900/60 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-teal-400 to-emerald-400 rounded-full transition-all duration-500" style="width: ${recoveryPct}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions rapides -->
+          <div class="grid grid-cols-5 gap-1.5">
+            <button onclick="openARModal()" class="flex flex-col items-center gap-1 p-2 rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-sm hover:border-teal-500/50 active:scale-95 transition">
+              <span class="w-8 h-8 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center text-sm font-bold">+</span>
+              <span class="text-[9px] font-bold">Article</span>
+            </button>
+            <button onclick="openLotModal()" class="flex flex-col items-center gap-1 p-2 rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-sm hover:border-teal-500/50 active:scale-95 transition">
+              <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm font-bold">📦</span>
+              <span class="text-[9px] font-bold">Lot</span>
+            </button>
+            <button onclick="state.moreSubTab='repairs'; openRepairModal()" class="flex flex-col items-center gap-1 p-2 rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-sm hover:border-teal-500/50 active:scale-95 transition">
+              <span class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center text-sm font-bold">🛠️</span>
+              <span class="text-[9px] font-bold">Client</span>
+            </button>
+            <button onclick="openPhotoModal()" class="flex flex-col items-center gap-1 p-2 rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-sm hover:border-teal-500/50 active:scale-95 transition">
+              <span class="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center text-sm font-bold">📷</span>
+              <span class="text-[9px] font-bold">Photo</span>
+            </button>
+            <button onclick="state.moreSubTab='expenses'; openExpenseModal()" class="flex flex-col items-center gap-1 p-2 rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-sm hover:border-teal-500/50 active:scale-95 transition">
+              <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm font-bold">💶</span>
+              <span class="text-[9px] font-bold">Dépense</span>
+            </button>
+          </div>
+
+          <!-- KPIs détaillés -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white dark:bg-[#1E293B] rounded-2xl p-3.5 border border-slate-200 dark:border-slate-700/80 shadow-sm">
+              <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Bénéfice Net (A/R + MO)</p>
+              <p class="text-base font-extrabold mt-0.5 ${m.benefNetARMO >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${fmtEur(m.benefNetARMO)}</p>
+            </div>
+            <div class="bg-white dark:bg-[#1E293B] rounded-2xl p-3.5 border border-slate-200 dark:border-slate-700/80 shadow-sm">
+              <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Achats Stock (A/R)</p>
+              <p class="text-base font-extrabold mt-0.5">${fmtEur(m.arCost)}</p>
+            </div>
+            <div class="bg-white dark:bg-[#1E293B] rounded-2xl p-3.5 border border-slate-200 dark:border-slate-700/80 shadow-sm">
+              <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Ventes (A/R)</p>
+              <p class="text-base font-extrabold text-teal-600 dark:text-teal-400 mt-0.5">${fmtEur(m.arSales)}</p>
+            </div>
+            <div class="bg-white dark:bg-[#1E293B] rounded-2xl p-3.5 border border-slate-200 dark:border-slate-700/80 shadow-sm">
+              <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Outillage & Dépenses</p>
+              <p class="text-base font-extrabold text-amber-500 mt-0.5">${fmtEur(m.expTotal)}</p>
+            </div>
+          </div>
+
+          <!-- Répartition du stock -->
+          <div class="bg-white dark:bg-[#1E293B] rounded-2xl p-4 border border-slate-200 dark:border-slate-700/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">Pipeline du stock</h3>
+              <button onclick="switchTab('pipeline')" class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline">Gérer →</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${LISTS.statutsAR.map(s => {
+                const count = m.statusCounts[s] || 0;
+                const pct = totalItems > 0 ? Math.round((count / totalItems) * 100) : 0;
+                return `
+                  <button onclick="state.pipelineFilter='${esc(s)}'; switchTab('pipeline');"
+                    class="flex flex-col gap-1.5 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 hover:border-teal-500/50 transition text-left">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="text-[11px] font-semibold truncate pr-2">${esc(s)}</span>
+                      <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700">${count}</span>
+                    </div>
+                    <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                      <div class="h-full bg-teal-500 rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Rentabilité par source d'achat -->
+          ${renderSourceProfitability()}
+        </div>
+      `;
+    }
+
+    function renderSourceProfitability() {
+      const map = {};
+      state.data.arItems.forEach(i => {
+        const src = i.source || 'Autre';
+        if (!map[src]) map[src] = { count: 0, cost: 0, sales: 0, profit: 0 };
+        const cost = (Number(i.prixAchat)||0) + (Number(i.fraisPort)||0) + (Number(i.coutPieces)||0);
+        const sale = Number(i.prixVente)||0;
+        const fees = Number(i.fraisVente)||0;
+        map[src].count++;
+        map[src].cost += cost;
+        map[src].sales += sale;
+        if (sale > 0) map[src].profit += (sale - fees - cost);
+      });
+      const rows = Object.entries(map).sort((a, b) => b[1].profit - a[1].profit);
+      if (!rows.length) return '';
+      return `
+        <div class="bg-white dark:bg-[#1E293B] rounded-2xl p-4 border border-slate-200 dark:border-slate-700/80 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-bold">Rentabilité par source d'achat</h3>
+          <div class="space-y-2">
+            ${rows.map(([src, d]) => `
+              <div class="flex items-center justify-between text-xs py-1.5 border-b last:border-b-0 border-slate-100 dark:border-slate-800">
+                <div>
+                  <span class="font-bold">${esc(src)}</span>
+                  <span class="text-[10px] text-slate-400 ml-1.5">${d.count} art. • Coût ${fmtEur(d.cost)}</span>
+                </div>
+                <span class="font-extrabold ${d.profit > 0 ? 'text-emerald-500' : d.profit < 0 ? 'text-rose-500' : 'text-slate-400'}">
+                  ${d.profit > 0 ? '+' : ''}${fmtEur(d.profit)}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // MENU "PLUS" (Clients / Pièces / Dépenses / Tarifs)
+    function renderMore() {
+      const subTabs = [
+        { id: 'repairs', label: 'Clients' },
+        { id: 'parts', label: 'Pièces' },
+        { id: 'expenses', label: 'Dépenses' },
+        { id: 'rates', label: 'Tarifs' }
+      ];
+      let body = '';
+      if (state.moreSubTab === 'repairs') body = renderRepairs();
+      else if (state.moreSubTab === 'parts') body = renderParts();
+      else if (state.moreSubTab === 'expenses') body = renderExpenses();
+      else body = renderRates();
+
+      return `
+        <div class="space-y-4 fade-in">
+          <div class="flex p-1 bg-slate-200 dark:bg-slate-800 rounded-xl gap-1">
+            ${subTabs.map(t => `
+              <button onclick="switchMoreSubTab('${t.id}')"
+                class="flex-1 py-2 rounded-lg text-[11px] font-bold transition ${
+                  state.moreSubTab === t.id
+                    ? 'bg-white dark:bg-[#1E293B] text-teal-600 dark:text-teal-400 shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400'
+                }">${t.label}</button>
+            `).join('')}
+          </div>
+          ${body}
+        </div>
+      `;
+    }
+
+    // STOCK DE PIÈCES DÉTACHÉES
+    function renderParts() {
+      const parts = state.data.parts || [];
+      const lowStock = parts.filter(p => p.stock <= p.seuil).length;
+      return `
+        <div class="space-y-3 fade-in">
+          <div class="bg-[#1E293B] text-white rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-slate-400 font-semibold">STOCK PIÈCES DÉTACHÉES</p>
+              <p class="text-sm font-bold mt-0.5 ${lowStock > 0 ? 'text-amber-400' : 'text-emerald-400'}">
+                ${lowStock > 0 ? `⚠️ ${lowStock} alerte(s) réapprovisionnement` : 'Stock suffisant'}
+              </p>
+            </div>
+            <button onclick="openPartModal()" class="px-3 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-xs font-bold transition">+ Pièce</button>
+          </div>
+          ${parts.length === 0 ? `
+            <div class="text-center py-10 bg-white dark:bg-[#1E293B] rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+              <p class="text-sm text-slate-500">Aucune pièce enregistrée.</p>
+            </div>
+          ` : parts.map(p => {
+            const isLow = p.stock <= p.seuil;
+            return `
+              <div class="bg-white dark:bg-[#1E293B] rounded-2xl border ${isLow ? 'border-amber-500/60' : 'border-slate-200 dark:border-slate-700/80'} p-3.5 shadow-sm flex items-center justify-between gap-3">
+                <div class="min-w-0 cursor-pointer" onclick="openPartModal('${esc(p.id)}')">
+                  <div class="flex items-center gap-1.5">
+                    <h4 class="text-sm font-bold truncate">${esc(p.nom)}</h4>
+                    ${isLow ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 shrink-0">BAS</span>` : ''}
+                  </div>
+                  <p class="text-[11px] text-slate-400">${esc(p.fournisseur || '—')} • ${fmtEur(p.prixUnitaire)}/u • Seuil: ${p.seuil}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="adjustPartStock('${esc(p.id)}', -1)" class="w-8 h-8 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-sm hover:bg-rose-500/20 hover:text-rose-500 transition">-</button>
+                  <span class="w-7 text-center text-sm font-extrabold">${p.stock}</span>
+                  <button onclick="adjustPartStock('${esc(p.id)}', 1)" class="w-8 h-8 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-sm hover:bg-teal-500/20 hover:text-teal-500 transition">+</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function adjustPartStock(id, delta) {
+      const p = (state.data.parts || []).find(x => x.id === id);
+      if (!p) return;
+      p.stock = Math.max(0, (Number(p.stock)||0) + delta);
+      saveData();
+      render();
+    }
+
+    function openPartModal(id = null) {
+      const existing = id ? (state.data.parts || []).find(x => x.id === id) : null;
+      const p = existing || { id: nextId('PC', state.data.parts || []), nom: '', stock: 0, seuil: 2, prixUnitaire: 0, fournisseur: 'AliExpress' };
+      openModal(existing ? 'Modifier pièce' : 'Nouvelle pièce détachée', `
+        <form onsubmit="savePart(event, '${esc(id || '')}')" class="space-y-3">
+          <div><label class="${labelCls}">Nom de la pièce</label><input id="pc-nom" class="${inputCls}" required value="${esc(p.nom)}" placeholder="Ex: Joystick Hall Effect Xbox" /></div>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="${labelCls}">Stock</label><input id="pc-stock" type="number" min="0" class="${inputCls}" value="${p.stock}" /></div>
+            <div><label class="${labelCls}">Seuil alerte</label><input id="pc-seuil" type="number" min="0" class="${inputCls}" value="${p.seuil}" /></div>
+            <div><label class="${labelCls}">Prix / u (€)</label><input id="pc-prix" type="number" step="0.01" class="${inputCls}" value="${p.prixUnitaire}" /></div>
+          </div>
+          <div><label class="${labelCls}">Fournisseur</label><input id="pc-fournisseur" class="${inputCls}" value="${esc(p.fournisseur)}" /></div>
+          <div class="flex gap-2 pt-2">
+            ${existing ? `<button type="button" onclick="deletePart('${esc(p.id)}')" class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Suppr.</button>` : ''}
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold transition">Enregistrer</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function savePart(e, existingId) {
+      e.preventDefault();
+      if (!Array.isArray(state.data.parts)) state.data.parts = [];
+      const obj = {
+        id: existingId || nextId('PC', state.data.parts),
+        nom: document.getElementById('pc-nom').value.trim(),
+        stock: parseInt(document.getElementById('pc-stock').value, 10) || 0,
+        seuil: parseInt(document.getElementById('pc-seuil').value, 10) || 0,
+        prixUnitaire: parseFloat(document.getElementById('pc-prix').value) || 0,
+        fournisseur: document.getElementById('pc-fournisseur').value.trim()
+      };
+      if (existingId) {
+        const idx = state.data.parts.findIndex(x => x.id === existingId);
+        if (idx !== -1) state.data.parts[idx] = obj;
+      } else {
+        state.data.parts.push(obj);
+      }
+      saveData();
+      closeModal();
+      render();
+      showToast('Pièce enregistrée');
+    }
+
+    function deletePart(id) {
+      openConfirm('Supprimer cette pièce ?', 'Elle sera retirée du stock de pièces.', () => {
+        state.data.parts = (state.data.parts || []).filter(x => x.id !== id);
+        saveData();
+        closeModal();
+        render();
+        showToast('Pièce supprimée');
+      });
+    }
+
+    function openLightbox(photoId) {
+      const p = (state.data.photos || []).find(x => x.id === photoId);
+      if (!p) return;
+      document.getElementById('lightbox-img').src = p.dataUrl;
+      document.getElementById('lightbox-caption').innerHTML = `
+        <p class="text-xs font-bold text-teal-400">${esc(p.itemId)} • ${esc(p.date)}</p>
+        <p class="text-sm mt-1">${esc(p.caption || 'Sans légende')}</p>
+      `;
+      document.getElementById('lightbox-overlay').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-overlay').classList.add('hidden');
+    }
+
+    // --- Modale Achat-Revente ---
+    function openARModal(id = null) {
+      const existing = id ? state.data.arItems.find(x => x.id === id) : null;
+      const item = existing || {
+        id: nextId('AR', state.data.arItems),
+        dateAchat: new Date().toISOString().slice(0, 10),
+        plateforme: 'Nintendo Switch',
+        type: 'Manette',
+        modele: '',
+        panne: '',
+        source: 'Cash Express',
+        prixAchat: 0, fraisPort: 0, coutPieces: 0,
+        statut: 'À tester',
+        dateVente: '', prixVente: 0, fraisVente: 0,
+        notes: ''
+      };
+      const itemPhotos = existing ? (state.data.photos || []).filter(p => p.itemId === item.id) : [];
+
+      openModal(existing ? `Modifier ${item.id}` : `Nouvel article (${item.id})`, `
+        <form onsubmit="saveARItem(event, '${esc(id || '')}')" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${labelCls}">ID</label><input id="ar-id" class="${inputCls}" value="${esc(item.id)}" readonly /></div>
+            <div><label class="${labelCls}">Date achat</label><input id="ar-dateAchat" type="date" class="${inputCls}" value="${esc(item.dateAchat)}" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Plateforme</label><select id="ar-plateforme" class="${inputCls}">${optionsHtml(LISTS.plateformes, item.plateforme)}</select></div>
+            <div><label class="${labelCls}">Type</label><select id="ar-type" class="${inputCls}">${optionsHtml(LISTS.typesAR, item.type)}</select></div>
+          </div>
+          <div><label class="${labelCls}">Modèle / Détail</label><input id="ar-modele" class="${inputCls}" required value="${esc(item.modele)}" placeholder="Ex: Manette Xbox Series noire" /></div>
+          <div><label class="${labelCls}">Panne / État initial</label><input id="ar-panne" class="${inputCls}" value="${esc(item.panne)}" placeholder="Ex: Stick drift..." /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Source</label><select id="ar-source" class="${inputCls}">${optionsHtml(LISTS.sources, item.source)}</select></div>
+            <div><label class="${labelCls}">Statut</label><select id="ar-statut" class="${inputCls}">${optionsHtml(LISTS.statutsAR, item.statut)}</select></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="${labelCls}">Achat (€)</label><input id="ar-prixAchat" type="number" step="0.01" oninput="updateARMarginPreview()" class="${inputCls}" value="${item.prixAchat}" /></div>
+            <div><label class="${labelCls}">Port/Prot (€)</label><input id="ar-fraisPort" type="number" step="0.01" oninput="updateARMarginPreview()" class="${inputCls}" value="${item.fraisPort}" /></div>
+            <div><label class="${labelCls}">Pièces (€)</label><input id="ar-coutPieces" type="number" step="0.01" oninput="updateARMarginPreview()" class="${inputCls}" value="${item.coutPieces}" /></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="${labelCls}">Date vente</label><input id="ar-dateVente" type="date" class="${inputCls}" value="${esc(item.dateVente)}" /></div>
+            <div><label class="${labelCls}">Vente (€)</label><input id="ar-prixVente" type="number" step="0.01" oninput="updateARMarginPreview()" class="${inputCls}" value="${item.prixVente}" /></div>
+            <div><label class="${labelCls}">Frais (€)</label><input id="ar-fraisVente" type="number" step="0.01" oninput="updateARMarginPreview()" class="${inputCls}" value="${item.fraisVente}" /></div>
+          </div>
+          <!-- Aperçu marge en temps réel -->
+          <div id="ar-margin-preview" class="rounded-xl p-2.5 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs font-semibold">
+            <span class="text-slate-500 dark:text-slate-400">Aperçu bénéfice net :</span>
+            <span id="ar-margin-value" class="font-extrabold text-teal-500">—</span>
+          </div>
+          <div><label class="${labelCls}">Notes</label><textarea id="ar-notes" rows="2" class="${inputCls}">${esc(item.notes)}</textarea></div>
+          ${existing ? `
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
+              <div class="flex items-center justify-between mb-2">
+                <span class="${labelCls} mb-0">Photos liées (${itemPhotos.length})</span>
+                <button type="button" onclick="closeModal(); openPhotoModal('${esc(item.id)}')" class="text-xs font-bold text-teal-500 hover:underline">+ Ajouter photo</button>
+              </div>
+              ${itemPhotos.length ? `
+                <div class="flex gap-2 overflow-x-auto pb-1">
+                  ${itemPhotos.map(p => `<img src="${p.dataUrl}" onclick="openLightbox('${esc(p.id)}')" class="w-16 h-16 rounded-lg object-cover border border-slate-600 cursor-pointer shrink-0" />`).join('')}
+                </div>
+              ` : `<p class="text-[11px] text-slate-400">Aucune photo pour cet article.</p>`}
+            </div>
+          ` : ''}
+          <div class="flex gap-2 pt-2">
+            ${existing ? `<button type="button" onclick="deleteARItem('${esc(item.id)}')" class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Suppr.</button>` : ''}
+            ${existing ? `<button type="button" onclick="copyListing('${esc(item.id)}')" class="px-3 py-2.5 rounded-xl bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 text-xs font-bold">📋 Annonce</button>` : ''}
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold transition">Enregistrer</button>
+          </div>
+        </form>
+      `);
+      updateARMarginPreview();
+    }
+
+    // Générateur d'annonce Leboncoin / Vinted en 1 clic
+    function copyListing(id) {
+      const i = state.data.arItems.find(x => x.id === id);
+      if (!i) return;
+      const prixTxt = i.prixVente > 0 ? `${i.prixVente} €` : 'À définir';
+      const text = `${i.plateforme} - ${i.modele || i.type}\n\n`
+        + `✅ Testé, nettoyé et révisé avec soin.\n`
+        + (i.panne ? `ℹ️ Note / état : ${i.panne}\n` : `✅ Parfait état de fonctionnement.\n`)
+        + `\n💰 Prix : ${prixTxt}\n`
+        + `📍 Remise en main propre possible ou envoi rapide et soigné.`;
+      copyToClipboard(text, 'Annonce copiée (Leboncoin / Vinted)');
+    }
+
+    function copyToClipboard(text, toastMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(toastMsg || 'Copié dans le presse-papiers');
+      } catch (e) {
+        showToast('Impossible de copier automatiquement');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Calculateur de lot automatique
+    function openLotModal() {
+      openModal('Calculateur de lot (répartition auto)', `
+        <form onsubmit="saveLotItems(event)" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Prix total du lot (€)</label><input id="lot-total" type="number" step="0.01" required class="${inputCls}" placeholder="Ex: 55" /></div>
+            <div><label class="${labelCls}">Source</label><select id="lot-source" class="${inputCls}">${optionsHtml(LISTS.sources, 'Cash Express')}</select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Plateforme par défaut</label><select id="lot-plateforme" class="${inputCls}">${optionsHtml(LISTS.plateformes, 'Xbox One S / X')}</select></div>
+            <div><label class="${labelCls}">Date achat</label><input id="lot-date" type="date" class="${inputCls}" value="${new Date().toISOString().slice(0, 10)}" /></div>
+          </div>
+          <div>
+            <label class="${labelCls}">Articles du lot (1 par ligne)</label>
+            <textarea id="lot-lines" rows="5" required class="${inputCls}" placeholder="Ex:&#10;Manette Xbox blanche&#10;Manette Xbox noire&#10;Joy-Con Rose&#10;Console Xbox 360 Slim"></textarea>
+            <p class="text-[10px] text-slate-400 mt-1">Le prix du lot sera réparti à parts égales sur chaque fiche AR-XX créée.</p>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold transition">Créer les fiches du lot</button>
+        </form>
+      `);
+    }
+
+    function saveLotItems(e) {
+      e.preventDefault();
+      const total = parseFloat(document.getElementById('lot-total').value) || 0;
+      const source = document.getElementById('lot-source').value;
+      const plateforme = document.getElementById('lot-plateforme').value;
+      const dateAchat = document.getElementById('lot-date').value;
+      const lines = document.getElementById('lot-lines').value.split('\n').map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return;
+      const unitCost = Math.round((total / lines.length) * 100) / 100;
+      lines.forEach(modele => {
+        state.data.arItems.unshift({
+          id: nextId('AR', state.data.arItems),
+          dateAchat, plateforme, type: modele.toLowerCase().includes('console') ? 'Console' : 'Manette',
+          modele, panne: '', source, prixAchat: unitCost, fraisPort: 0, coutPieces: 0,
+          statut: 'À tester', dateVente: '', prixVente: 0, fraisVente: 0,
+          notes: `Lot ${fmtEur(total)} (${lines.length} articles)`
+        });
+      });
+      saveData();
+      closeModal();
+      render();
+      showToast(`${lines.length} articles ajoutés (${fmtEur(unitCost)}/u)`);
+    }
+
+    function updateARMarginPreview() {
+      const valEl = document.getElementById('ar-margin-value');
+      if (!valEl) return;
+      const achat = parseFloat(document.getElementById('ar-prixAchat')?.value) || 0;
+      const port = parseFloat(document.getElementById('ar-fraisPort')?.value) || 0;
+      const pieces = parseFloat(document.getElementById('ar-coutPieces')?.value) || 0;
+      const vente = parseFloat(document.getElementById('ar-prixVente')?.value) || 0;
+      const frais = parseFloat(document.getElementById('ar-fraisVente')?.value) || 0;
+      const cost = achat + port + pieces;
+      if (vente <= 0) {
+        valEl.textContent = `Coût : ${fmtEur(cost)}`;
+        valEl.className = 'font-extrabold text-slate-500 dark:text-slate-400';
+        return;
+      }
+      const profit = vente - frais - cost;
+      const pct = cost > 0 ? Math.round((profit / cost) * 100) : 100;
+      valEl.textContent = `${profit >= 0 ? '+' : ''}${fmtEur(profit)} (${pct}%)`;
+      valEl.className = `font-extrabold ${profit >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
+    }
+
+    function saveARItem(e, existingId) {
+      e.preventDefault();
+      const obj = {
+        id: document.getElementById('ar-id').value.trim(),
+        dateAchat: document.getElementById('ar-dateAchat').value,
+        plateforme: document.getElementById('ar-plateforme').value,
+        type: document.getElementById('ar-type').value,
+        modele: document.getElementById('ar-modele').value.trim(),
+        panne: document.getElementById('ar-panne').value.trim(),
+        source: document.getElementById('ar-source').value,
+        statut: document.getElementById('ar-statut').value,
+        prixAchat: parseFloat(document.getElementById('ar-prixAchat').value) || 0,
+        fraisPort: parseFloat(document.getElementById('ar-fraisPort').value) || 0,
+        coutPieces: parseFloat(document.getElementById('ar-coutPieces').value) || 0,
+        dateVente: document.getElementById('ar-dateVente').value,
+        prixVente: parseFloat(document.getElementById('ar-prixVente').value) || 0,
+        fraisVente: parseFloat(document.getElementById('ar-fraisVente').value) || 0,
+        notes: document.getElementById('ar-notes').value.trim()
+      };
+      if (existingId) {
+        const idx = state.data.arItems.findIndex(x => x.id === existingId);
+        if (idx !== -1) state.data.arItems[idx] = obj;
+      } else {
+        state.data.arItems.unshift(obj);
+      }
+      saveData();
+      closeModal();
+      render();
+      showToast('Article enregistré');
+    }
+
+    function deleteARItem(id) {
+      openConfirm('Supprimer cet article ?', `L'article ${id} sera retiré définitivement.`, () => {
+        state.data.arItems = state.data.arItems.filter(x => x.id !== id);
+        saveData();
+        closeModal();
+        render();
+        showToast('Article supprimé');
+      });
+    }
+
+    // --- Modale Réparations Clients ---
+    function openRepairModal(id = null) {
+      const existing = id ? state.data.repairs.find(x => x.id === id) : null;
+      const r = existing || {
+        id: nextId('RC', state.data.repairs),
+        dateReception: new Date().toISOString().slice(0, 10),
+        client: '', categorie: 'Console', modele: '', panne: '', diagnostic: '',
+        coutPieces: 0, mainOeuvre: 0, statut: 'Devis envoyé',
+        dateRestitution: '', paiement: 'Espèces', notes: ''
+      };
+
+      openModal(existing ? `Dossier ${r.id}` : `Nouveau dossier (${r.id})`, `
+        <form onsubmit="saveRepair(event, '${esc(id || '')}')" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${labelCls}">N° Dossier</label><input id="rep-id" class="${inputCls}" value="${esc(r.id)}" readonly /></div>
+            <div><label class="${labelCls}">Date réception</label><input id="rep-dateReception" type="date" class="${inputCls}" value="${esc(r.dateReception)}" /></div>
+          </div>
+          <div><label class="${labelCls}">Client / Contact</label><input id="rep-client" class="${inputCls}" required value="${esc(r.client)}" placeholder="Nom / Tél / Messenger" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Catégorie</label><select id="rep-categorie" class="${inputCls}">${optionsHtml(LISTS.categoriesClients, r.categorie)}</select></div>
+            <div><label class="${labelCls}">Modèle</label><input id="rep-modele" class="${inputCls}" required value="${esc(r.modele)}" placeholder="Ex: PS4 Slim" /></div>
+          </div>
+          <div><label class="${labelCls}">Panne signalée</label><input id="rep-panne" class="${inputCls}" value="${esc(r.panne)}" /></div>
+          <div><label class="${labelCls}">Diagnostic / Intervention</label><textarea id="rep-diagnostic" rows="2" class="${inputCls}">${esc(r.diagnostic)}</textarea></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Coût pièces (€)</label><input id="rep-coutPieces" type="number" step="0.01" class="${inputCls}" value="${r.coutPieces}" /></div>
+            <div><label class="${labelCls}">Main d'œuvre (€)</label><input id="rep-mainOeuvre" type="number" step="0.01" class="${inputCls}" value="${r.mainOeuvre}" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Statut</label><select id="rep-statut" class="${inputCls}">${optionsHtml(LISTS.statutsReparation, r.statut)}</select></div>
+            <div><label class="${labelCls}">Paiement</label><select id="rep-paiement" class="${inputCls}">${optionsHtml(LISTS.paiements, r.paiement)}</select></div>
+          </div>
+          <div><label class="${labelCls}">Date restitution</label><input id="rep-dateRestitution" type="date" class="${inputCls}" value="${esc(r.dateRestitution)}" /></div>
+          <div><label class="${labelCls}">Notes</label><textarea id="rep-notes" rows="2" class="${inputCls}">${esc(r.notes)}</textarea></div>
+          <div class="flex gap-2 pt-2">
+            ${existing ? `<button type="button" onclick="deleteRepair('${esc(r.id)}')" class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Suppr.</button>` : ''}
+            ${existing ? `<button type="button" onclick="copyClientMessage('${esc(r.id)}')" class="px-3 py-2.5 rounded-xl bg-blue-500/15 text-blue-500 text-xs font-bold">💬 SMS</button>` : ''}
+            ${existing ? `<button type="button" onclick="printRepairReceipt('${esc(r.id)}')" class="px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">🖨️ Reçu</button>` : ''}
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold transition">Enregistrer</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function copyClientMessage(id) {
+      const r = state.data.repairs.find(x => x.id === id);
+      if (!r) return;
+      const total = (Number(r.coutPieces)||0) + (Number(r.mainOeuvre)||0);
+      const msg = `Bonjour ${r.client},\n\n`
+        + `Concernant votre ${r.modele} (Dossier ${r.id}) :\n`
+        + `Statut : ${r.statut}\n`
+        + (r.diagnostic ? `Intervention : ${r.diagnostic}\n` : '')
+        + `Total : ${fmtEur(total)}\n\n`
+        + `N'hésitez pas à me dire quand vous souhaitez passer la récupérer. Bonne journée !`;
+      copyToClipboard(msg, 'Message client copié');
+    }
+
+    function printRepairReceipt(id) {
+      const r = state.data.repairs.find(x => x.id === id);
+      if (!r) return;
+      const total = (Number(r.coutPieces)||0) + (Number(r.mainOeuvre)||0);
+      const w = window.open('', '_blank', 'width=600,height=700');
+      if (!w) { showToast('Pop-up bloquée par le navigateur'); return; }
+      w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Reçu ${esc(r.id)}</title>
+        <style>body{font-family:Inter,Arial,sans-serif;padding:32px;color:#0f172a;max-width:520px;margin:auto}
+        h1{font-size:20px;margin:0} .muted{color:#64748b;font-size:12px}
+        .box{border:1px solid #cbd5e1;border-radius:12px;padding:16px;margin:16px 0}
+        .row{display:flex;justify-content:space-between;margin:6px 0;font-size:14px}
+        .total{font-weight:800;font-size:18px;border-top:2px solid #0f172a;padding-top:10px;margin-top:10px}
+        button{margin-top:20px;padding:10px 16px;background:#0f766e;color:#fff;border:0;border-radius:8px;cursor:pointer}
+        @media print{button{display:none}}</style></head><body>
+        <h1>ConsoleBiz — Reçu de réparation</h1>
+        <p class="muted">Dossier ${esc(r.id)} • Date : ${new Date().toLocaleDateString('fr-FR')}</p>
+        <div class="box">
+          <div class="row"><span>Client :</span><strong>${esc(r.client)}</strong></div>
+          <div class="row"><span>Appareil :</span><strong>${esc(r.modele)}</strong></div>
+          <div class="row"><span>Panne :</span><span>${esc(r.panne || '—')}</span></div>
+          <div class="row"><span>Intervention :</span><span>${esc(r.diagnostic || '—')}</span></div>
+          <div class="row"><span>Paiement :</span><span>${esc(r.paiement)}</span></div>
+        </div>
+        <div class="box">
+          <div class="row"><span>Pièces détachées</span><span>${fmtEur(r.coutPieces)}</span></div>
+          <div class="row"><span>Main d'œuvre</span><span>${fmtEur(r.mainOeuvre)}</span></div>
+          <div class="row total"><span>TOTAL</span><span>${fmtEur(total)}</span></div>
+        </div>
+        <p class="muted">Garantie réparation : 30 jours sur la main d'œuvre et la pièce remplacée (hors casse, choc ou liquide).</p>
+        <button onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+      </body></html>`);
+      w.document.close();
+    }
+
+    function saveRepair(e, existingId) {
+      e.preventDefault();
+      const obj = {
+        id: document.getElementById('rep-id').value.trim(),
+        dateReception: document.getElementById('rep-dateReception').value,
+        client: document.getElementById('rep-client').value.trim(),
+        categorie: document.getElementById('rep-categorie').value,
+        modele: document.getElementById('rep-modele').value.trim(),
+        panne: document.getElementById('rep-panne').value.trim(),
+        diagnostic: document.getElementById('rep-diagnostic').value.trim(),
+        coutPieces: parseFloat(document.getElementById('rep-coutPieces').value) || 0,
+        mainOeuvre: parseFloat(document.getElementById('rep-mainOeuvre').value) || 0,
+        statut: document.getElementById('rep-statut').value,
+        paiement: document.getElementById('rep-paiement').value,
+        dateRestitution: document.getElementById('rep-dateRestitution').value,
+        notes: document.getElementById('rep-notes').value.trim()
+      };
+      if (existingId) {
+        const idx = state.data.repairs.findIndex(x => x.id === existingId);
+        if (idx !== -1) state.data.repairs[idx] = obj;
+      } else {
+        state.data.repairs.unshift(obj);
+      }
+      saveData();
+      closeModal();
+      render();
+      showToast('Dossier enregistré');
+    }
+
+    function deleteRepair(id) {
+      openConfirm('Supprimer ce dossier ?', `Le dossier ${id} sera supprimé.`, () => {
+        state.data.repairs = state.data.repairs.filter(x => x.id !== id);
+        saveData();
+        closeModal();
+        render();
+        showToast('Dossier supprimé');
+      });
+    }
+
+    // --- Modale Dépenses ---
+    function openExpenseModal(id = null) {
+      const existing = id ? state.data.expenses.find(x => x.id === id) : null;
+      const e = existing || {
+        id: nextId('DEP', state.data.expenses),
+        date: new Date().toISOString().slice(0, 10),
+        categorie: 'Outillage',
+        description: '', fournisseur: '', quantite: 1, prixUnitaire: 0, notes: ''
+      };
+
+      openModal(existing ? 'Modifier dépense' : 'Nouvelle dépense', `
+        <form onsubmit="saveExpense(event, '${esc(id || '')}')" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Date</label><input id="dep-date" type="date" class="${inputCls}" value="${esc(e.date)}" /></div>
+            <div><label class="${labelCls}">Catégorie</label><select id="dep-categorie" class="${inputCls}">${optionsHtml(LISTS.categoriesDepenses, e.categorie)}</select></div>
+          </div>
+          <div><label class="${labelCls}">Description</label><input id="dep-description" class="${inputCls}" required value="${esc(e.description)}" /></div>
+          <div><label class="${labelCls}">Fournisseur</label><input id="dep-fournisseur" class="${inputCls}" value="${esc(e.fournisseur)}" placeholder="Ex: Vinted, Amazon..." /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Quantité</label><input id="dep-quantite" type="number" step="1" min="1" class="${inputCls}" value="${e.quantite}" /></div>
+            <div><label class="${labelCls}">Prix unitaire (€)</label><input id="dep-prixUnitaire" type="number" step="0.01" class="${inputCls}" value="${e.prixUnitaire}" /></div>
+          </div>
+          <div><label class="${labelCls}">Notes</label><textarea id="dep-notes" rows="2" class="${inputCls}">${esc(e.notes)}</textarea></div>
+          <div class="flex gap-2 pt-2">
+            ${existing ? `<button type="button" onclick="deleteExpense('${esc(e.id)}')" class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Suppr.</button>` : ''}
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-sm font-bold transition">Enregistrer</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveExpense(ev, existingId) {
+      ev.preventDefault();
+      const obj = {
+        id: existingId || nextId('DEP', state.data.expenses),
+        date: document.getElementById('dep-date').value,
+        categorie: document.getElementById('dep-categorie').value,
+        description: document.getElementById('dep-description').value.trim(),
+        fournisseur: document.getElementById('dep-fournisseur').value.trim(),
+        quantite: parseInt(document.getElementById('dep-quantite').value, 10) || 1,
+        prixUnitaire: parseFloat(document.getElementById('dep-prixUnitaire').value) || 0,
+        notes: document.getElementById('dep-notes').value.trim()
+      };
+      if (existingId) {
+        const idx = state.data.expenses.findIndex(x => x.id === existingId);
+        if (idx !== -1) state.data.expenses[idx] = obj;
+      } else {
+        state.data.expenses.unshift(obj);
+      }
+      saveData();
+      closeModal();
+      render();
+      showToast('Dépense enregistrée');
+    }
+
+    function deleteExpense(id) {
+      openConfirm('Supprimer cette dépense ?', 'Cette ligne sera définitivement retirée.', () => {
+        state.data.expenses = state.data.expenses.filter(x => x.id !== id);
+        saveData();
+        closeModal();
+        render();
+        showToast('Dépense supprimée');
+      });
+    }
+
+    // =========================================================================
+    // EXPORT / IMPORT JSON, CSV & RÉINITIALISATION
+    // =========================================================================
+    function exportCSV() {
+      const headers = ['ID', 'Date achat', 'Plateforme', 'Type', 'Modèle', 'Panne', 'Source', 'Prix achat', 'Port', 'Pièces', 'Coût total', 'Statut', 'Date vente', 'Prix vente', 'Frais vente', 'Bénéfice net', 'Notes'];
+      const rows = state.data.arItems.map(i => {
+        const cost = (Number(i.prixAchat)||0) + (Number(i.fraisPort)||0) + (Number(i.coutPieces)||0);
+        const sale = Number(i.prixVente)||0;
+        const fees = Number(i.fraisVente)||0;
+        const profit = sale > 0 ? (sale - fees - cost).toFixed(2) : '';
+        return [
+          i.id, i.dateAchat, i.plateforme, i.type, i.modele, i.panne, i.source,
+          i.prixAchat, i.fraisPort, i.coutPieces, cost.toFixed(2),
+          i.statut, i.dateVente, i.prixVente, i.fraisVente, profit, i.notes
+        ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';');
+      });
+      const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `consolebiz-stock-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Export CSV téléchargé');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `consolebiz-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Sauvegarde JSON téléchargée');
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.arItems)) {
+            state.data = parsed;
+            saveData();
+            render();
+            showToast('Données importées avec succès');
+          } else {
+            showToast('Format JSON invalide');
+          }
+        } catch (err) {
+          showToast('Erreur de lecture du fichier');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetData() {
+      openConfirm('Réinitialiser les données ?', 'Toutes vos modifications seront remplacées par les données d\'origine du tableur.', () => {
+        state.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        saveData();
+        render();
+        showToast('Données réinitialisées');
+      });
+    }
+
+    // Initialisation au chargement
+    (function init() {
+      const savedTheme = localStorage.getItem('consolebiz_theme');
+      if (savedTheme === 'light') document.documentElement.classList.remove('dark');
+      switchTab('dashboard');
+    })();
+  </script>
+</body>
+</html>
